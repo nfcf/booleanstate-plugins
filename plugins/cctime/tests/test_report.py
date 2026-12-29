@@ -81,6 +81,14 @@ class ReportTest(Sandbox):
         self.assertRegex(out, r'\n  parallel overlap +0h30  ')
         self.assertNotIn('0h00', out)
 
+    def test_summary_drops_the_days_and_keeps_the_totals(self):
+        self.write_events([ev(D, '10:00', 'UserPromptSubmit'), ev(D, '11:00', 'Stop'),
+                           ev(D2, '10:00', 'UserPromptSubmit'), ev(D2, '10:30', 'Stop')])
+        for pretty, start in ((True, '  ───'), (False, 'TOTAL per project:')):
+            full = self.report(*PERIOD, pretty=pretty); out = self.report(*PERIOD, '--summary', pretty=pretty)
+            head = full[:full.index('\n\n') + 2]
+            self.assertEqual(out, head + full[full.index(start):])
+
     def test_pretty_rounding_is_not_overlap_and_columns_align(self):
         self.write_events([ev(D, '10:00', 'UserPromptSubmit'), ev(D, '10:07', 'Stop')])
         out = self.report(*PERIOD, '--round', '15', pretty=True)

@@ -30,7 +30,7 @@ Linux (Windows is untested; WSL should work).
 
 | Skill | What it does | Examples |
 |---|---|---|
-| `/cctime:report` | Time per client per day | `/cctime:report` · `today` · `last week round 15` · `this month` · `november csv ~/Desktop/nov.csv` · `last month remap` |
+| `/cctime:report` | Time per client per day | `/cctime:report` · `today` · `last week round 15` · `month summary` (totals only) · `november csv ~/Desktop/nov.csv` · `last month remap` |
 | `/cctime:add` | Manual time, list, undo | `/cctime:add Acme 45m standup` · `/cctime:add yesterday Acme 14:00-14:45 sprint review` · `list` · `undo` |
 | `/cctime:setup` | Map unmapped folders to clients | `/cctime:setup` · `/cctime:setup 30` (look back 30 days) |
 | `/cctime:backfill` | Import history from transcripts | `/cctime:backfill` · `since 2026-10-01` · `dry run` |

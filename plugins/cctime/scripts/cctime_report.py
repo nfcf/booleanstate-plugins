@@ -11,6 +11,7 @@ The report also shows wall-clock time (everything merged) so the overlap is visi
 Usage:
   cctime_report.py                    # this week (Mon..today)
   cctime_report.py --last-week | --today | --yesterday | --this-month | --last-month
+  cctime_report.py --this-month --summary  # only the totals, no per-day tables (any period)
   cctime_report.py --from 2026-11-01 --to 2026-11-30 --round 15 --csv nov.csv
   cctime_report.py --remap            # re-resolve projects from each event's folder with today's projects.json
   cctime_report.py --unmapped --json  # folders not mapped to a client (default: last 90 days)
@@ -192,6 +193,7 @@ def parser():
     ap.add_argument('--unmapped', action='store_true', help='only list folders not mapped to a client (default: last 90 days)')
     ap.add_argument('--json', action='store_true', help='with --unmapped: print JSON')
     ap.add_argument('--plain', action='store_true', help='the original plain layout (stable, for scripts)')
+    ap.add_argument('--summary', action='store_true', help='only the totals, without the per-day tables')
     ap.add_argument('--csv')
     return ap
 
@@ -266,8 +268,8 @@ def hm(m): return fmt(m, 0)[0]
 
 def print_plain(a, d0, d1, days, um):
     """The original cctime layout, kept for scripts that read the output."""
-    print(f'{"date":<11}{"project":<22}{"active":>8}{"agent":>8}{"review":>8}{"manual":>8}  tickets')
-    for day, entries, wall in days:
+    if not a.summary: print(f'{"date":<11}{"project":<22}{"active":>8}{"agent":>8}{"review":>8}{"manual":>8}  tickets')
+    for day, entries, wall in [] if a.summary else days:
         for proj, billed, ag, rv, mn, tks, _raw in entries:
             print(f'{day.isoformat():<11}{proj[:21]:<22}{fmt(billed, a.round)[0]:>8}{hm(ag):>8}{hm(rv):>8}{hm(mn):>8}  {tks}')
         print(f'{"":<11}{"(wall clock)":<22}{hm(wall):>8}\n')
@@ -300,7 +302,7 @@ def print_pretty(a, d0, d1, days, um):
     raw = sum(e[6] for _, entries, _ in days for e in entries)   # unrounded, so rounding is not counted as overlap
     cell = lambda m: f'{hm(m) if m >= 1 else "·":>7}'           # '·' instead of 0h00
     rule = '  ' + '─' * (w + 32)
-    for day, entries, day_wall in days:
+    for day, entries, day_wall in [] if a.summary else days:
         entries = [e for e in entries if e[1] >= 1]
         if not entries: continue
         print(f'{day_label(day, d0.year != d1.year):<{w + 2}}{"active":>7}{"agent":>8}{"review":>8}{"manual":>8}')
